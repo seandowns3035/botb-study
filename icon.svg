@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#2b3a67"/>
+  <!-- open book -->
+  <path d="M256 150 C214 120 150 112 96 122 L96 372 C150 362 214 370 256 400 Z" fill="#ffffff"/>
+  <path d="M256 150 C298 120 362 112 416 122 L416 372 C362 362 298 370 256 400 Z" fill="#e9ecf3"/>
+  <path d="M256 150 L256 400" stroke="#2b3a67" stroke-width="8"/>
+  <path d="M96 372 C150 362 214 370 256 400 C298 370 362 362 416 372 L416 392 C362 384 298 392 256 420 C214 392 150 384 96 392 Z" fill="#c9cfdd"/>
+  <!-- lightning bolt -->
+  <path d="M286 70 L178 268 L246 268 L216 452 L338 230 L268 230 L306 70 Z" fill="#f1c55a" stroke="#2b3a67" stroke-width="14" stroke-linejoin="round"/>
+</svg>
