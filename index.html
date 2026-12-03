@@ -335,7 +335,7 @@ $("viewToggle").addEventListener("click", () => {
   $("viewToggle").textContent = listOpen ? "Study cards" : "All questions";
   if (!listOpen) fitQuestion();
 });
-$("reveal").addEventListener("click", () => { revealed = !revealed; if (revealed && tRunning) stopTimer(); render(false); });
+$("reveal").addEventListener("click", () => { revealed = !revealed; render(false); });
 $("next").addEventListener("click", () => go(1));
 $("back").addEventListener("click", () => go(-1));
 
