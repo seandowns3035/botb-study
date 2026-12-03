@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Battle of the Books 2026 · Study Cards</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BOTB Study">
+<meta name="theme-color" content="#e9ecf3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --bg: #e9ecf3; --card: #ffffff; --ink: #1d2436; --muted: #5d667c; --line: #d5dae6;
+  --primary: #2b3a67; --primary-ink: #ffffff; --ans: #f4f6fb; --neutral: #2b3a67;
+  --serif: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141a2a; --card: #212a40; --ink: #eef1f8; --muted: #a2abc2; --line: #313b55;
+    --primary: #f1c55a; --primary-ink: #1b2133; --ans: #1a2236; --neutral: #f1c55a;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; -webkit-tap-highlight-color: transparent; }
+.app {
+  height: 100%; display: flex; flex-direction: column; gap: 12px; max-width: 600px; margin: 0 auto;
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+h1 { font-family: var(--serif); font-weight: 700; font-size: 1.3rem; margin: 0; line-height: 1.15; }
+h1 small { display: block; font: 600 0.72rem var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.hbtns { display: flex; gap: 8px; flex-shrink: 0; }
+.link-btn { background: none; border: 1px solid var(--line); color: var(--ink); font: 600 0.82rem var(--sans); padding: 8px 11px; border-radius: 999px; cursor: pointer; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; flex-shrink: 0; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex-shrink: 0; border: 1.5px solid var(--line); background: transparent; color: var(--muted); font: 600 0.8rem var(--sans); padding: 6px 10px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.chip[aria-pressed="true"] { border-color: var(--c); color: var(--ink); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.stage { flex: 1; min-height: 0; display: flex; }
+.card { flex: 1; min-width: 0; background: var(--card); border-radius: 22px; border: 1px solid var(--line); box-shadow: 0 10px 30px -18px rgba(20,26,42,.45); display: flex; flex-direction: column; padding: 22px 20px 16px; position: relative; overflow: hidden; }
+.card::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; background: var(--c); }
+.kind { font: 700 0.74rem var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--c); display: flex; justify-content: space-between; gap: 8px; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; margin: 10px 0; }
+.q { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; line-height: 1.38; margin: auto 0; padding: 6px 0; text-wrap: pretty; }
+.q .ask { display: block; margin-top: .55em; font-size: .78em; color: var(--muted); }
+.answer { margin-top: 16px; font-size: 1.15rem; background: var(--ans); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; line-height: 1.45; }
+.answer .main { font: 700 1.5rem var(--sans); line-height: 1.3; }
+.answer .pts { font-weight: 600; color: var(--muted); font-size: .9em; }
+.answer .where { margin-top: 10px; font-size: 1.05rem; color: var(--muted); }
+.answer .proof { margin-top: 10px; font-size: 1.1rem; line-height: 1.45; }
+u { text-underline-offset: 3px; }
+.meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.card.flip { animation: deal .26s ease-out; }
+@keyframes deal { from { transform: translateY(10px) rotate(-1deg); opacity: .4; } to { transform: none; opacity: 1; } }
+.controls { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; flex-shrink: 0; }
+.btn { font: 700 1.02rem var(--sans); border-radius: 16px; padding: 15px 16px; cursor: pointer; border: 0; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+.btn.ghost:disabled { opacity: .4; cursor: default; }
+.btn.main { background: var(--primary); color: var(--primary-ink); }
+button:focus-visible { outline: 3px solid #3e7bd1; outline-offset: 2px; }
+.list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; padding-bottom: 8px; }
+.list h2 { font: 700 0.8rem var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--c); margin: 0 0 8px; }
+.list ol { margin: 0; padding-left: 1.7em; display: flex; flex-direction: column; gap: 10px; line-height: 1.4; }
+.list li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
+.list details summary { cursor: pointer; color: var(--muted); font-size: .85rem; margin-top: 3px; }
+.list details div { font-size: .92rem; margin-top: 4px; }
+.note { font-size: .8rem; color: var(--muted); line-height: 1.4; }
+.filters { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; font-size: .82rem; color: var(--muted); }
+.seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; }
+.seg button { background: none; border: 0; color: var(--muted); font: 600 .8rem var(--sans); padding: 6px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--primary); color: var(--primary-ink); }
+.tally b { color: var(--ink); }
+.marks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.mark { font: 700 1rem var(--sans); border-radius: 14px; padding: 12px 10px; cursor: pointer; border: 2px solid var(--line); background: var(--card); color: var(--ink); }
+.mark.right[aria-pressed="true"] { background: #2f8f5b; border-color: #2f8f5b; color: #fff; }
+.mark.wrong[aria-pressed="true"] { background: #c4473a; border-color: #c4473a; color: #fff; }
+.status { font-weight: 700; }
+.status.right { color: #2f8f5b; } .status.wrong { color: #c4473a; }
+.li-mark { font-weight: 700; margin-right: 4px; }
+.li-mark.right { color: #2f8f5b; } .li-mark.wrong { color: #c4473a; }
+.clear { margin-top: 4px; align-self: flex-start; }
+@media (prefers-reduced-motion: reduce) { .card.flip { animation: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1><small>Battle of the Books 2026</small>Study Cards</h1>
+    <div class="hbtns">
+      <button class="link-btn" id="restart" type="button">Start over</button>
+      <button class="link-btn" id="viewToggle" type="button">All questions</button>
+    </div>
+  </header>
+  <div class="chips" id="chips" role="group" aria-label="Choose a book or random mode"></div>
+  <div class="filters">
+    <div class="seg" role="group" aria-label="Which questions">
+      <button type="button" id="fAll" aria-pressed="true">All</button>
+      <button type="button" id="fMissed" aria-pressed="false">Needs work</button>
+    </div>
+    <span class="tally" id="tally"></span>
+  </div>
+
+  <div class="stage" id="cardView">
+    <div class="card" id="card" aria-live="polite">
+      <div class="kind"><span id="kind"></span><span id="bookTag"></span></div>
+      <div class="scroll" id="scroll">
+        <div class="q" id="q"></div>
+        <div id="answerWrap" hidden>
+          <div class="answer" id="answer"></div>
+          <div class="marks">
+            <button class="mark right" id="markRight" type="button" aria-pressed="false">✓ Got it</button>
+            <button class="mark wrong" id="markWrong" type="button" aria-pressed="false">✗ Missed it</button>
+          </div>
+        </div>
+      </div>
+      <div class="meta"><span id="count"></span><span id="status"></span></div>
+    </div>
+  </div>
+  <div class="list" id="listView" hidden></div>
+
+  <div class="controls" id="controls">
+    <button class="btn ghost" id="back" type="button">Back</button>
+    <button class="btn main" id="reveal" type="button">Reveal answer</button>
+    <button class="btn ghost" id="next" type="button">Next</button>
+  </div>
+</div>
+
+<script>
+const DATA = {"books": [{"id": "lost", "title": "The Lost Library", "author": "Stead & Mass", "color": "#c2563f"}, {"id": "royal", "title": "A Royal Conundrum", "author": "Yee", "color": "#7b4fc4"}, {"id": "wolf", "title": "A Wolf Called Wander", "author": "Parry", "color": "#2f7f73"}, {"id": "frontdesk", "title": "Front Desk", "author": "Yang", "color": "#d08a1a"}, {"id": "red", "title": "The Red Bandanna", "author": "Rinaldi", "color": "#c23a3a"}, {"id": "mexikid", "title": "Mexikid", "author": "Martín", "color": "#2f6fbf"}], "qs": [{"id": "lost-1", "b": "lost", "t": 2, "q": "In the book The Lost Library, how many mouse doors had Mortimer numbered in the basement?", "a": "Five (mouse doors one through five)", "quote": "(he’d carefully numbered them, mouse doors one through five)", "ch": "Chapter One", "pg": "4"}, {"id": "lost-2", "b": "lost", "t": 3, "q": "“Cats are never sorry,” said the mouse, just before vanishing into the night. From what book is this quote taken?", "a": "", "quote": "“Cats are never sorry,” said the mouse, just before vanishing into the night.", "ch": "Chapter One", "pg": "4"}, {"id": "lost-3", "b": "lost", "t": 2, "q": "In the book The Lost Library, what was the name of Mortimer’s sister, and what was her favorite game?", "a": "Petunia; “Boss of the library”", "quote": "Mortimer and his sister Petunia had loved their games. “Boss of the library” was Petunia’s favorite.", "ch": "Chapter Two", "pg": "7"}, {"id": "lost-4", "b": "lost", "t": 2, "q": "In the book The Lost Library, about how much did Mortimer weigh?", "a": "About nine pounds", "quote": "He only weighed about nine pounds.", "ch": "Chapter Two", "pg": "9"}, {"id": "lost-5", "b": "lost", "t": 2, "q": "In the book The Lost Library, what did Evan’s dad do with the mice he trapped?", "a": "Drove them over the mountain and released them into some woods", "quote": "He trapped them instead, in small cages, and then he drove them over the mountain, where he released them into some woods.", "ch": "Chapter Five", "pg": "16"}, {"id": "lost-6", "b": "lost", "t": 2, "q": "In the book The Lost Library, what did the handwritten sign inside the little free library say?", "a": "“Take a book, leave a book. Or both.”", "quote": "TAKE A BOOK, LEAVE A BOOK. OR BOTH.", "ch": "Chapter Five", "pg": "19"}, {"id": "lost-7", "b": "lost", "t": 2, "q": "In the book The Lost Library, what did Evan and Rafe call the old-fashioned dial phones they bought at a yard sale?", "a": "The bat phones", "quote": "They called them “the bat phones.”", "ch": "Chapter Nine", "pg": "28"}, {"id": "lost-8", "b": "lost", "t": 2, "q": "In the book The Lost Library, what was Al’s job at the Martinville Library on the night it burned?", "a": "Assistant librarian", "quote": "I was the assistant librarian at the Martinville Library on the night it burned to the ground.", "ch": "Chapter Ten", "pg": "36"}, {"id": "lost-9", "b": "lost", "t": 1, "q": "In what book does a boy find a Polaroid picture that looks like “the world’s worst selfie” inside a library book?", "a": "", "quote": "But this one’s a little bit like the world’s worst selfie, isn’t it?", "ch": "Chapter Twelve", "pg": "47"}, {"id": "lost-10", "b": "lost", "t": 2, "q": "In the book The Lost Library, what name did Mr. Gregorian call the cat?", "a": "Buffy", "quote": "Mr. Gregorian said, “I can tell that you approve, Buffy. Good girl!”", "ch": "Chapter Fourteen", "pg": "64"}, {"id": "lost-11", "b": "lost", "t": 1, "q": "In what book does a ghost who has swept for many years suddenly find that he can’t keep hold of the broom?", "a": "", "quote": "And now suddenly Mr. Brock can’t keep hold of the broom.", "ch": "Chapter Sixteen", "pg": "75"}, {"id": "lost-12", "b": "lost", "t": 2, "q": "In the book The Lost Library, what three signs did Jessica and Winnie D. make for their wagon of books?", "a": "Horse Stories, Dog Stories, and Other Animal Stories", "quote": "There were HORSE STORIES, DOG STORIES, and OTHER ANIMAL STORIES.", "ch": "Chapter Seventeen", "pg": "83"}, {"id": "lost-13", "b": "lost", "t": 3, "q": "“I have rooms and rooms up here now,” she said, tapping above her left ear, “but there’s always space for another one.” From what book is this quote taken?", "a": "", "quote": "“I have rooms and rooms up here now,” she said, tapping above her left ear, “but there’s always space for another one.”", "ch": "Chapter Eighteen", "pg": "87"}, {"id": "lost-14", "b": "lost", "t": 2, "q": "In the book The Lost Library, on what date did the Martinville Library burn down?", "a": "November 5, 1999", "quote": "It burned down on the exact same day those books were returned. November 5, 1999.", "ch": "Chapter Nineteen", "pg": "90"}, {"id": "lost-15", "b": "lost", "t": 2, "q": "In the book The Lost Library, what did the boy call his and Al’s plan to rescue a mouse?", "a": "Mission Mouse", "quote": "If I recall correctly, he called it Mission Mouse.", "ch": "Chapter Twenty", "pg": "95"}, {"id": "lost-16", "b": "lost", "t": 1, "q": "In what book does a boy, covered in bug spray, face a wall of thorny bushes while looking for clues where a library once stood?", "a": "", "quote": "Evan stood not far away, covered in bug spray, confronted by a wall of thorny bushes.", "ch": "Chapter Twenty-One", "pg": "98"}, {"id": "lost-17", "b": "lost", "t": 2, "q": "In the book The Lost Library, what did Mrs. Baker bring Mortimer when she visited the little free library?", "a": "A kitty treat", "quote": "She held out a kitty treat.", "ch": "Chapter Twenty-Five", "pg": "125"}, {"id": "lost-18", "b": "lost", "t": 2, "q": "In the book The Lost Library, what special graduation breakfast did Evan’s parents make him?", "a": "French toast with bananas", "quote": "Evan’s parents made him a special graduation breakfast, French toast with bananas.", "ch": "Chapter Twenty-Six", "pg": "129"}, {"id": "lost-19", "b": "lost", "t": 3, "q": "“Ms. Scoggin? Where, oh where, is my 4:00 P.M. cheese, Ms. Scoggin?” From what book is this quote taken?", "a": "", "quote": "“Ms. Scoggin? Where, oh where, is my 4:00 P.M. cheese, Ms. Scoggin?”", "ch": "Chapter Twenty-Seven", "pg": "139"}, {"id": "lost-20", "b": "lost", "t": 2, "q": "In the book The Lost Library, what did the small round pin on the barefooted lady’s dress say?", "a": "“AL”", "quote": "She wore a small round pin below her collar that said “AL.”", "ch": "Chapter Twenty-Eight", "pg": "141"}, {"id": "lost-21", "b": "lost", "t": 2, "q": "In the book The Lost Library, what happened to Demetri Pappas when he climbed the treehouse ladder?", "a": "He lost his grip, got a cut down one leg, and broke an elbow", "quote": "with the exception of Demetri Pappas, who lost his grip, got a cut down one leg, and broke an elbow.", "ch": "Chapter Thirty-One", "pg": "152"}, {"id": "lost-22", "b": "lost", "t": 2, "q": "In the book The Lost Library, what did Evan’s grandmother name the big rock behind the house?", "a": "The “rock of truth”", "quote": "to the big rock Evan’s grandmother had named the “rock of truth” when his dad was little.", "ch": "Chapter Thirty-Three", "pg": "165"}, {"id": "lost-23", "b": "lost", "t": 1, "q": "In what book does a family of mice have names that all start with the letter F?", "a": "", "quote": "Fred introduced them: Fern, Flora, Finn (good ol’ Finn!), Frank, Fiona, Faye, Fergus, and Flavia.", "ch": "Chapter Thirty-Five", "pg": "178"}, {"id": "lost-24", "b": "lost", "t": 2, "q": "In the book The Lost Library, where were Ms. Scoggin and Mr. Brock planning to go on the night of the fire?", "a": "To the movies in Grantville", "quote": "“We were going to the movies in Grantville that night.", "ch": "Chapter Thirty-Six", "pg": "183"}, {"id": "lost-25", "b": "lost", "t": 3, "q": "“Mortimer had a lot of feelings. What he didn’t have were a lot of words.” From what book is this quote taken?", "a": "", "quote": "Mortimer had a lot of feelings. What he didn’t have were a lot of words.", "ch": "Chapter One", "pg": "1"}, {"id": "royal-1", "b": "royal", "t": 2, "q": "In the book A Royal Conundrum, what had been removed from Olive’s locker when she opened it?", "a": "Her Meggie comics and flower power stickers", "quote": "including her Meggie comics and flower power stickers", "ch": "Chapter 1, “Old School”", "pg": "1"}, {"id": "royal-2", "b": "royal", "t": 2, "q": "In the book A Royal Conundrum, what did Olive’s parents always bring her back from their business trips?", "a": "A snow globe", "quote": "They always brought her back a snow globe, as if this made up for leaving.", "ch": "Chapter 1, “Old School”", "pg": "5"}, {"id": "royal-3", "b": "royal", "t": 2, "q": "In the book A Royal Conundrum, what dessert did Olive and Mimi often split?", "a": "A container of peppermint ice cream", "quote": "For dessert, they often split a container of peppermint ice cream.", "ch": "Chapter 2, “Rash?”", "pg": "10"}, {"id": "royal-4", "b": "royal", "t": 2, "q": "In the book A Royal Conundrum, what is the name BoBu short for?", "a": "Boat bus", "quote": "“Meet BoBu—it’s short for ‘boat bus.’", "ch": "Chapter 3, “RASCH”", "pg": "16"}, {"id": "royal-5", "b": "royal", "t": 1, "q": "In what book does a boy explain that Equus asinus asinus means “donkey”?", "a": "", "quote": "“Equus asinus asinus means ‘donkey,’ ” he explained to anyone who was listening, which was only Olive.", "ch": "Chapter 5, “Loser”", "pg": "32"}, {"id": "royal-6", "b": "royal", "t": 2, "q": "In the book A Royal Conundrum, Poppy was a finalist on what TV show?", "a": "The Big British Baking Battle", "quote": "“She was a finalist on The Big British Baking Battle,” she said proudly.", "ch": "Chapter 6, “DONUT TRESPASS!”", "pg": "39"}, {"id": "royal-7", "b": "royal", "t": 3, "q": "“I was gobsmacked when it happened! Simply gobsmacked!” From what book is this quote taken?", "a": "", "quote": "“I was gobsmacked when it happened! Simply gobsmacked!”", "ch": "Chapter 6, “DONUT TRESPASS!”", "pg": "39"}, {"id": "royal-8", "b": "royal", "t": 2, "q": "In the book A Royal Conundrum, during the Conundrum, what word did Olive say describes her?", "a": "Misfit", "quote": "“What word describes you?” “Misfit.”", "ch": "Chapter 7, “The Conundrum”", "pg": "46"}, {"id": "royal-9", "b": "royal", "t": 2, "q": "In the book A Royal Conundrum, Monica LaMonica is a two-time champion of what?", "a": "Lightweight boxing (two-time lightweight boxing champion of the world)", "quote": "“Meet the two-time lightweight boxing champion of the world!”", "ch": "Chapter 8, “Modest & Monica”", "pg": "53"}, {"id": "royal-10", "b": "royal", "t": 1, "q": "In what book do two girls discover that they both love the comic Meggie & Her Fun Family?", "a": "", "quote": "“Meggie’s my favorite! I have most of the comics and even brought them with me to RASCH!”", "ch": "Chapter 9, “Ballyhoo”", "pg": "59"}, {"id": "royal-11", "b": "royal", "t": 3, "q": "“As long as you try, you’re a success.” From what book is this quote taken?", "a": "", "quote": "“As long as you try, you’re a success.”", "ch": "Chapter 10, “Gymkhana Splore”", "pg": "64"}, {"id": "royal-12", "b": "royal", "t": 2, "q": "In the book A Royal Conundrum, what did Iggy point out the scoring percentages added up to?", "a": "A hundred and seventeen percent", "quote": "“That’s a hundred and seventeen percent,” Iggy quickly added.", "ch": "Chapter 11, “Top Secret”", "pg": "71"}, {"id": "royal-13", "b": "royal", "t": 2, "q": "In the book A Royal Conundrum, what is the code name of the head of NOCK?", "a": "Anonymous", "quote": "Though the head of NOCK is Anonymous.", "ch": "Chapter 12, “NOCK”", "pg": "77"}, {"id": "royal-14", "b": "royal", "t": 2, "q": "In the book A Royal Conundrum, what is the name of Dame Gloria’s signature cat pin?", "a": "Winky", "quote": "She never goes anywhere without wearing her signature Winky pin.", "ch": "Chapter 13, “Name-Calling”", "pg": "84–85"}, {"id": "royal-15", "b": "royal", "t": 2, "q": "In the book A Royal Conundrum, what did the jewel thief leave behind at the penthouse robbery?", "a": "A black calling card embossed with a gold crown", "quote": "The camera cut to a gold crown embossed on a black calling card.", "ch": "Chapter 14, “Misfits”", "pg": "92"}, {"id": "royal-16", "b": "royal", "t": 3, "q": "“Look ahead, not down,” she remembered Mimi instructing in her soothing voice. “Take it one step at a time. Do that, and you can go anywhere.” From what book is this quote taken?", "a": "", "quote": "“Look ahead, not down,” she remembered Mimi instructing in her soothing voice. “Take it one step at a time. Do that, and you can go anywhere.”", "ch": "Chapter 15, “Noses”", "pg": "98"}, {"id": "royal-17", "b": "royal", "t": 2, "q": "In the book A Royal Conundrum, what kind of float did Olive blow up at the Splish-Splash Splore?", "a": "A giant flamingo float", "quote": "As Olive blew and blew, a giant flamingo float began to take shape.", "ch": "Chapter 16, “Splish-Splash Splore”", "pg": "104–105"}, {"id": "royal-18", "b": "royal", "t": 1, "q": "In what book does a bully named Smote carve deep scratches into parked cars with his keys?", "a": "", "quote": "Another boy with a blond buzz cut carved deep scratches into parked cars with his keys.", "ch": "Chapter 18, “Smote”", "pg": "114"}, {"id": "royal-19", "b": "royal", "t": 3, "q": "“Eave-lay e-may alone-way!” From what book is this quote taken?", "a": "", "quote": "“Eave-lay e-may alone-way!”", "ch": "Chapter 19, “Dim Sum”", "pg": "120"}, {"id": "royal-20", "b": "royal", "t": 2, "q": "In the book A Royal Conundrum, what is the name of Phil’s van?", "a": "Vana", "quote": "“Say hello to Vana,” Phil said proudly.", "ch": "Chapter 21, “Meet Bee”", "pg": "127"}, {"id": "royal-21", "b": "royal", "t": 2, "q": "In the book A Royal Conundrum, what did Bee track under the ocean heading toward the O’Brien?", "a": "An old World War II underwater torpedo", "quote": "“That’s an old World War II underwater torpedo!”", "ch": "Chapter 22, “Code Bagel”", "pg": "135"}, {"id": "royal-22", "b": "royal", "t": 2, "q": "In the book A Royal Conundrum, what is the name of the captain of the SS Jeremiah O’Brien?", "a": "Captain Crunch", "quote": "“Captain Crunch speaking.”", "ch": "Chapter 23, “SS Jeremiah O’Brien”", "pg": "140"}, {"id": "royal-23", "b": "royal", "t": 2, "q": "In the book A Royal Conundrum, what opera was going to be performed at the gala?", "a": "The Pirates of Penzance", "quote": "“The Pirates of Penzance,” Monica began, “is the opera that will be performed at the gala.", "ch": "Chapter 24, “Decompression”", "pg": "149"}, {"id": "royal-24", "b": "royal", "t": 2, "q": "In the book A Royal Conundrum, how much did Benny pay for the cat pin?", "a": "A hundred and eighty dollars cash", "quote": "I paid some ditzy lady a hundred and eighty dollars cash for that cat pin!", "ch": "Chapter 34, “Benny’s Pawn Shop”", "pg": "211"}, {"id": "royal-25", "b": "royal", "t": 1, "q": "In what book was a necklace called the Empress Immortal stolen by a jewel thief nicknamed the Cat?", "a": "", "quote": "A necklace called the Empress Immortal was stolen during a fancy dinner party.", "ch": "Chapter 37, “The Decoy”", "pg": "228"}, {"id": "wolf-1", "b": "wolf", "t": 2, "q": "In the book A Wolf Called Wander, why is the narrator first called Swift?", "a": "Because he was the first to stand up and walk", "quote": "They call me Swift because I was the first to stand up and walk.", "ch": "Chapter 1, “Pack”", "pg": "1"}, {"id": "wolf-2", "b": "wolf", "t": 2, "q": "In the book A Wolf Called Wander, which brother likes to curl up under Swift’s chin and is the only pup smaller than him?", "a": "Warm", "quote": "And best of all, my brother Warm, who likes to curl up under my chin, the only pup smaller than me.", "ch": "Chapter 1, “Pack”", "pg": "1"}, {"id": "wolf-3", "b": "wolf", "t": 2, "q": "In the book A Wolf Called Wander, what are the names of Swift’s two sisters?", "a": "Pounce (who loves to wrestle) and Wag (who talks with her tail)", "quote": "Pounce, who loves to wrestle, and Wag, who talks with her tail.", "ch": "Chapter 1, “Pack”", "pg": "1"}, {"id": "wolf-4", "b": "wolf", "t": 3, "q": "“I begin in darkness, and my nose tells me everything I know.” From what book is this quote taken?", "a": "", "quote": "I begin in darkness, and my nose tells me everything I know.", "ch": "Chapter 1, “Pack”", "pg": "1"}, {"id": "wolf-5", "b": "wolf", "t": 2, "q": "In the book A Wolf Called Wander, which wolf watches the pups while the pack is out hunting?", "a": "Growl", "quote": "Growl watches us while they are gone.", "ch": "Chapter 2, “Watch”", "pg": "15"}, {"id": "wolf-6", "b": "wolf", "t": 2, "q": "In the book A Wolf Called Wander, Growl is described as which three things?", "a": "The following wolf, the pups’ wrestling coach, and the peacemaker of the pack", "quote": "He is the following wolf, our wrestling coach, and the peacemaker of the pack.", "ch": "Chapter 2, “Watch”", "pg": "16"}, {"id": "wolf-7", "b": "wolf", "t": 1, "q": "In what book does a father wolf warn his pup not to hunt an animal that is “showing us a white stripe—and no fear”?", "a": "", "quote": "Showing us a white stripe—and no fear.", "ch": "Chapter 2, “Watch”", "pg": "19"}, {"id": "wolf-8", "b": "wolf", "t": 3, "q": "“Not. Even. A. Lick.” From what book is this quote taken?", "a": "", "quote": "“Not. Even. A. Lick.”", "ch": "Chapter 2, “Watch”", "pg": "19"}, {"id": "wolf-9", "b": "wolf", "t": 2, "q": "In the book A Wolf Called Wander, which wolf leaps into the open and lets out a yip, without a signal from Father, during the elk hunt?", "a": "Sharp", "quote": "And then, with no signal from Father, Sharp leaps into the open and lets out a yip.", "ch": "Chapter 3, “Rival”", "pg": "31"}, {"id": "wolf-10", "b": "wolf", "t": 3, "q": "“We are one pack in victory and one in loss.” From what book is this quote taken?", "a": "", "quote": "We are one pack in victory and one in loss.", "ch": "Chapter 3, “Rival”", "pg": "31"}, {"id": "wolf-11", "b": "wolf", "t": 2, "q": "In the book A Wolf Called Wander, how does Swift protect Sharp from the pale wolf during the attack?", "a": "He swerves away from Sharp so the pale wolf follows him instead", "quote": "I swerve away from Sharp, and the pale wolf follows me, leaving my brother alone.", "ch": "Chapter 4, “Fight”", "pg": "41–42"}, {"id": "wolf-12", "b": "wolf", "t": 1, "q": "In what book does a young wolf come across two yearling bachelor wolves stalking sheep?", "a": "", "quote": "They must be on their own. Yearling bachelors.", "ch": "Chapter 5, “Elk”", "pg": "52"}, {"id": "wolf-13", "b": "wolf", "t": 2, "q": "In the book A Wolf Called Wander, what circles above Swift while he lies hurt on the prairie?", "a": "One vulture", "quote": "One vulture makes broad circles above me.", "ch": "Chapter 6, “Pain”", "pg": "60"}, {"id": "wolf-14", "b": "wolf", "t": 1, "q": "In what book does a raven drop a bone and dive for it again to lead a wolf to food?", "a": "", "quote": "She flies off ahead but, in my clear sight, drops the bone and dives for it again.", "ch": "Chapter 7, “Raven”", "pg": "75"}, {"id": "wolf-15", "b": "wolf", "t": 2, "q": "In the book A Wolf Called Wander, who does Swift find hiding in the grass, watching the bachelor wolves?", "a": "His brother Warm", "quote": "I rise up taller and smell again. It’s him! My Warm!", "ch": "Chapter 8, “Found”", "pg": "84"}, {"id": "wolf-16", "b": "wolf", "t": 2, "q": "In the book A Wolf Called Wander, what do the men lift to their shoulders as they crouch on the rise above the bachelor wolves?", "a": "Black sticks", "quote": "The men lift black sticks to their shoulders.", "ch": "Chapter 9, “Lightning”", "pg": "90"}, {"id": "wolf-17", "b": "wolf", "t": 2, "q": "In the book A Wolf Called Wander, what kind of field does Swift plunge into while running from the men?", "a": "A mint field", "quote": "The mint field lies ahead, and I plunge into it.", "ch": "Chapter 9, “Lightning”", "pg": "95"}, {"id": "wolf-18", "b": "wolf", "t": 2, "q": "In the book A Wolf Called Wander, how does Swift know the raven in the canyon is his raven from before?", "a": "She has the same bare patch on her chest", "quote": "She has the same bare patch on her chest as my raven from before.", "ch": "Chapter 10, “Canyon”", "pg": "102"}, {"id": "wolf-19", "b": "wolf", "t": 3, "q": "“A fish is crispy outside and squashy inside.” From what book is this quote taken?", "a": "", "quote": "A fish is crispy outside and squashy inside.", "ch": "Chapter 10, “Canyon”", "pg": "105"}, {"id": "wolf-20", "b": "wolf", "t": 2, "q": "In the book A Wolf Called Wander, what does Swift call the dog he sees living with the sheep?", "a": "The almost-wolf", "quote": "The almost-wolf is inside the lines with a big pack of mother sheep and their pups.", "ch": "Chapter 11, “Almost”", "pg": "112"}, {"id": "wolf-21", "b": "wolf", "t": 2, "q": "In the book A Wolf Called Wander, what does Swift find lying on the shore of the black river?", "a": "A dead deer (a full-grown buck)", "quote": "is a dead deer on the shore of the black river. My raven lands on the hide, hopping for joy. It is a full-grown buck with meat enough to feed a pack.", "ch": "Chapter 12, “Food”", "pg": "120–121"}, {"id": "wolf-22", "b": "wolf", "t": 2, "q": "In the book A Wolf Called Wander, what animals come over the rise in a cloud of dust while Swift is on the mountain?", "a": "Horses", "quote": "I see their cloud of dust first and then they come over the rise—horses!", "ch": "Chapter 15, “Mountain”", "pg": "148"}, {"id": "wolf-23", "b": "wolf", "t": 1, "q": "In what book does a wolf chase a black-horned buck across the desert but can’t catch him?", "a": "", "quote": "And still the strange deer runs on, as swift as I am strong.", "ch": "Chapter 17, “Track”", "pg": "170"}, {"id": "wolf-24", "b": "wolf", "t": 1, "q": "In what book does a wolf escape a forest fire by bursting through a swirling circle of fire?", "a": "", "quote": "I burst through the swirling circle of fire.", "ch": "Chapter 18, “Run”", "pg": "182"}, {"id": "wolf-25", "b": "wolf", "t": 2, "q": "In the book A Wolf Called Wander, what new name does Swift give himself, and what is the black wolf’s name?", "a": "Wander; Night", "quote": "“Call me Wander,” I say. “Night,” she answers. “I am Night.”", "ch": "Chapter 20, “Pack”", "pg": "198"}, {"id": "frontdesk-1", "b": "frontdesk", "t": 2, "q": "In the book Front Desk, how old was Mia when her mother’s boss at the restaurant asked if she could handle waitressing?", "a": "Nine", "quote": "There was just one problem—I was only nine", "ch": "Chapter 1", "pg": ""}, {"id": "frontdesk-2", "b": "frontdesk", "t": 2, "q": "In the book Front Desk, what did Mr. Yao keep calling Mia, even after she told him her name?", "a": "“The girl”", "quote": "For some reason, he still kept calling me “the girl” even though I had already told him my name several times.", "ch": "Chapter 2", "pg": ""}, {"id": "frontdesk-3", "b": "frontdesk", "t": 3, "q": "“You can’t win if you don’t play.” From what book is this quote taken?", "a": "", "quote": "You can’t win if you don’t play.", "ch": "Chapter 27", "pg": ""}, {"id": "frontdesk-4", "b": "frontdesk", "t": 1, "q": "In what book does a girl remember her cousin Shen’s face pressed up against the glass by the security gate at the airport?", "a": "", "quote": "I could see Shen’s face pressed up against the glass by the security gate at the airport,", "ch": "Chapter 3", "pg": ""}, {"id": "frontdesk-5", "b": "frontdesk", "t": 2, "q": "In the book Front Desk, what did Mia learn in science class that she used to get a customer to pay for a room?", "a": "If you want a mammal to do something, you should stare at it", "quote": "In science class at my last school, I learned that if you want a mammal to do something, you should stare at it.", "ch": "Chapter 5", "pg": ""}, {"id": "frontdesk-6", "b": "frontdesk", "t": 2, "q": "In the book Front Desk, how much did Mia charge the customer for a room for the night?", "a": "Twenty dollars, plus tax", "quote": "“That’ll be twenty dollars, plus tax,” I told him.", "ch": "Chapter 5", "pg": ""}, {"id": "frontdesk-7", "b": "frontdesk", "t": 2, "q": "In the book Front Desk, what did the notebook prize Mrs. Fletcher handed Mia smell like?", "a": "Chocolate (a rich chocolatey smell)", "quote": "As the rich chocolatey smell swirled up my nose, I wanted to cry, I was so happy.", "ch": "Chapter 6", "pg": ""}, {"id": "frontdesk-8", "b": "frontdesk", "t": 3, "q": "“Any adult who says the words don’t touch to a kid should know it’s an open invitation to touch it.” From what book is this quote taken?", "a": "", "quote": "Any adult who says the words don’t touch to a kid should know it’s an open invitation to touch it.", "ch": "Chapter 7", "pg": ""}, {"id": "frontdesk-9", "b": "frontdesk", "t": 2, "q": "In the book Front Desk, what “too weird” thing did Allen Adelman admit he collected?", "a": "Fingernails (all his old clippings)", "quote": "“And fingernails!” Allen quickly added. “All my old clippings!”", "ch": "Chapter 8", "pg": ""}, {"id": "frontdesk-10", "b": "frontdesk", "t": 2, "q": "In the book Front Desk, while waiting for a new washing machine, how did Mia’s dad decide they would clean the towels?", "a": "Wash them all by hand", "quote": "“We’re just going to have to wash them all by hand.”", "ch": "Chapter 9", "pg": ""}, {"id": "frontdesk-11", "b": "frontdesk", "t": 2, "q": "In the book Front Desk, how much money did Uncle Ming owe?", "a": "Five thousand dollars", "quote": "“Five thousand dollars,” Uncle Ming said.", "ch": "Chapter 10", "pg": ""}, {"id": "frontdesk-12", "b": "frontdesk", "t": 2, "q": "In the book Front Desk, what game were the weeklies playing in Billy Bob’s room?", "a": "Monopoly", "quote": "the weeklies were just starting another game of Monopoly.", "ch": "Chapter 10", "pg": ""}, {"id": "frontdesk-13", "b": "frontdesk", "t": 2, "q": "In the book Front Desk, according to Mr. Yao, how much does bulletproof glass cost?", "a": "Twenty-five dollars per square foot (not including installation)", "quote": "“Twenty-five dollars per square foot. And that doesn’t include the installation,” Mr. Yao said.", "ch": "Chapter 13", "pg": ""}, {"id": "frontdesk-14", "b": "frontdesk", "t": 2, "q": "In the book Front Desk, what song did Mia play on the piano?", "a": "“Für Elise”", "quote": "Slowly, I began playing “Für Elise.”", "ch": "Chapter 14", "pg": ""}, {"id": "frontdesk-15", "b": "frontdesk", "t": 1, "q": "In what book does a man have a sticker on his car that says Don’t Touch! Alarm System Installed, even though there is no alarm system?", "a": "", "quote": "It said Don’t Touch! Alarm System Installed.", "ch": "Chapter 15", "pg": ""}, {"id": "frontdesk-16", "b": "frontdesk", "t": 2, "q": "In the book Front Desk, what cereal did Mia put back on the shelf at the store?", "a": "Honey Nut Cheerios", "quote": "She looked at the items in the shopping cart, eyes lingering on my Honey Nut Cheerios.", "ch": "Chapter 16", "pg": ""}, {"id": "frontdesk-17", "b": "frontdesk", "t": 2, "q": "In the book Front Desk, what pet did Mia admit to Lupe she didn’t really have?", "a": "A golden retriever", "quote": "“I don’t really have a golden retriever,” I admitted.", "ch": "Chapter 17", "pg": ""}, {"id": "frontdesk-18", "b": "frontdesk", "t": 3, "q": "“And ’round and ’round they go.” From what book is this quote taken?", "a": "", "quote": "“And ’round and ’round they go,” Lupe said.", "ch": "Chapter 18", "pg": ""}, {"id": "frontdesk-19", "b": "frontdesk", "t": 2, "q": "In the book Front Desk, how much does a new pair of jeans cost?", "a": "$9.99", "quote": "And a new pair of jeans costs $9.99—much too expensive considering how quickly I was growing.", "ch": "Chapter 29", "pg": ""}, {"id": "frontdesk-20", "b": "frontdesk", "t": 3, "q": "“See that growth? I paid for that growth!” From what book is this quote taken?", "a": "", "quote": "“See that growth? I paid for that growth!”", "ch": "Chapter 29", "pg": ""}, {"id": "frontdesk-21", "b": "frontdesk", "t": 2, "q": "In the book Front Desk, how long had Hank been staying at the motel, which made him a resident?", "a": "Six months", "quote": "“I’ve been staying here for six months. That makes me a resident.", "ch": "Chapter 30", "pg": ""}, {"id": "frontdesk-22", "b": "frontdesk", "t": 2, "q": "In the book Front Desk, how did Uncle Zhu proudly describe himself?", "a": "“Two hundred pounds of Northern Chinese”", "quote": "“Two hundred pounds of Northern Chinese,” he said proudly in his thick Harbin accent.", "ch": "Chapter 31", "pg": ""}, {"id": "frontdesk-23", "b": "frontdesk", "t": 1, "q": "In what book does a mother find her daughter with a banana peel on her head?", "a": "", "quote": "“Why would you put a banana peel on your head?”", "ch": "Chapter 33", "pg": ""}, {"id": "frontdesk-24", "b": "frontdesk", "t": 2, "q": "In the book Front Desk, how much did Mia’s special pencil cost?", "a": "Five ninety-nine ($5.99)", "quote": "“That’s because it costs five ninety-nine,” I told her.", "ch": "Chapter 38", "pg": ""}, {"id": "frontdesk-25", "b": "frontdesk", "t": 1, "q": "In what book does a man have a tattoo on his neck of the Chinese word ren, which means “to suffer”?", "a": "", "quote": "One of them had a tattoo of the word ren in Chinese on his neck, which means “to suffer.”", "ch": "Chapter 65", "pg": ""}, {"id": "red-1", "b": "red", "t": 2, "q": "In the book The Red Bandanna, the president recounted a scene that took place in the sky lobby on what floor of the South Tower?", "a": "The 78th floor", "quote": "He recounted the scene that had transpired in the 78th floor sky lobby.", "ch": "Prologue", "pg": "3"}, {"id": "red-2", "b": "red", "t": 2, "q": "In the book The Red Bandanna, how many flights of stairs did the voice lead people down to safety?", "a": "Seventeen", "quote": "leading people toward the stairs and then down seventeen flights to safety.", "ch": "Prologue", "pg": "3"}, {"id": "red-3", "b": "red", "t": 2, "q": "In the book The Red Bandanna, what was Welles’s immediate and confident answer whenever he was asked about his future?", "a": "He would be a fireman", "quote": "WHENEVER WELLES WAS asked about his future, he had an immediate and confident answer: he would be a fireman.", "ch": "Chapter One", "pg": "5"}, {"id": "red-4", "b": "red", "t": 2, "q": "In the book The Red Bandanna, what special gift did Welles’s grandparents give him on Christmas in 1981?", "a": "A blazing red ride-on fire truck", "quote": "On Christmas in 1981, when Welles was four, his grandparents had a special gift for him, a blazing red ride-on fire truck.", "ch": "Chapter One", "pg": "7"}, {"id": "red-5", "b": "red", "t": 3, "q": "“This is for blow.” From what book is this quote taken?", "a": "", "quote": "“This is for blow.”", "ch": "Chapter One", "pg": "8"}, {"id": "red-6", "b": "red", "t": 1, "q": "In what book does a father fold a red handkerchief and place it in the back right pocket of his son’s pants?", "a": "", "quote": "folded the red handkerchief neatly and placed it in the back right pocket of his son’s pants.", "ch": "Chapter One", "pg": "9"}, {"id": "red-7", "b": "red", "t": 3, "q": "“You can always keep this back there,” he said. “You’ll always have it if you need it.” From what book is this quote taken?", "a": "", "quote": "“You can always keep this back there,” he said. “You’ll always have it if you need it.”", "ch": "Chapter One", "pg": "9"}, {"id": "red-8", "b": "red", "t": 3, "q": "“Effort counts. Attitude matters. Hard work wins.” From what book is this quote taken?", "a": "", "quote": "Effort counts. Attitude matters. Hard work wins.", "ch": "Chapter One", "pg": "11"}, {"id": "red-9", "b": "red", "t": 2, "q": "In the book The Red Bandanna, what position did Welles play for the Valley Cottage Indians?", "a": "Defensive back", "quote": "Welles played defensive back for the Valley Cottage Indians.", "ch": "Chapter One", "pg": "11"}, {"id": "red-10", "b": "red", "t": 2, "q": "In the book The Red Bandanna, what punishment did Welles suggest for himself after the game of flashlight tag?", "a": "No TV for two months (his dad said two weeks instead)", "quote": "Welles didn’t hesitate. “No TV for two months,” he said.", "ch": "Chapter One", "pg": "15"}, {"id": "red-11", "b": "red", "t": 1, "q": "In what book do hockey teammates zip a boy into a hockey bag and throw him down the stairs as a prank?", "a": "", "quote": "“We lifted the bag and threw him down my stairs,” Keith said.", "ch": "Chapter Two", "pg": "20"}, {"id": "red-12", "b": "red", "t": 2, "q": "In the book The Red Bandanna, how old did Welles’s father say he needed to be before he could apply and begin training as a junior firefighter?", "a": "Sixteen", "quote": "So he told Welles that he needed to be sixteen before he could apply and begin training.", "ch": "Chapter Two", "pg": "25"}, {"id": "red-13", "b": "red", "t": 2, "q": "In the book The Red Bandanna, what role did Welles take at every party he attended, according to his friends?", "a": "The designated driver", "quote": "Welles took his role with VAASA seriously and was the designated driver at every party he attended, according to his friends.", "ch": "Chapter Two", "pg": "29"}, {"id": "red-14", "b": "red", "t": 2, "q": "In the book The Red Bandanna, what did Welles come to Boston College to do?", "a": "Compete in Division I college lacrosse", "quote": "Welles came to Boston College to compete in Division I college lacrosse, the sport he loved most and played best.", "ch": "Chapter Three", "pg": "34"}, {"id": "red-15", "b": "red", "t": 3, "q": "“I’m not really a fan of good-byes.” From what book is this quote taken?", "a": "", "quote": "“I’m not really a fan of good-byes,” Welles said.", "ch": "Chapter Three", "pg": "38"}, {"id": "red-16", "b": "red", "t": 2, "q": "In the book The Red Bandanna, on what date did Welles stand with his fellow Boston College students in cap and gown?", "a": "May 24, 1999", "quote": "On a splendid Monday in spring, May 24, 1999, Welles stood on the football field of Alumni Stadium with 2,139 of his fellow Boston College students, dressed in cap and gown.", "ch": "Chapter Three", "pg": "43"}, {"id": "red-17", "b": "red", "t": 2, "q": "In the book The Red Bandanna, on what floor of the South Tower did Welles work?", "a": "The 104th floor", "quote": "He was working at 2 World Trade Center. The South Tower. The 104th floor.", "ch": "Chapter Four", "pg": "46"}, {"id": "red-18", "b": "red", "t": 1, "q": "In what book do coworkers tease a young man about the bandanna he carries by asking, “What are you, a cowboy?”", "a": "", "quote": "“What are you, a cowboy?”", "ch": "Chapter Four", "pg": "48"}, {"id": "red-19", "b": "red", "t": 3, "q": "“Dad, if I sit in front of this computer for the rest of my life,” he said, “I’ll go crazy.” From what book is this quote taken?", "a": "", "quote": "“Dad, if I sit in front of this computer for the rest of my life,” he said, “I’ll go crazy.”", "ch": "Chapter Four", "pg": "62"}, {"id": "red-20", "b": "red", "t": 2, "q": "In the book The Red Bandanna, how many people were in the World Trade Center that morning?", "a": "14,154", "quote": "There were 14,154 people in the World Trade Center that morning.", "ch": "Chapter Five", "pg": "69"}, {"id": "red-21", "b": "red", "t": 3, "q": "“I found the stairs,” the voice said. “Follow me. Only help the ones that you can help. And follow me.” From what book is this quote taken?", "a": "", "quote": "“I found the stairs,” the voice said. “Follow me. Only help the ones that you can help. And follow me.”", "ch": "Chapter Five", "pg": "87"}, {"id": "red-22", "b": "red", "t": 1, "q": "In what book does a groom walk into his wedding reception with his arms raised high, holding a red bandanna?", "a": "", "quote": "When the bride and groom were introduced at the reception, Rob walked in beaming, his arms raised high. In his hand, he held a red bandanna.", "ch": "Chapter Eight", "pg": "129"}, {"id": "red-23", "b": "red", "t": 2, "q": "In the book The Red Bandanna, what was on Jessica Alberti’s shirt when she ran her first marathon in 2002?", "a": "Welles’s name, with a small red bandanna attached", "quote": "with Welles’s name written across her shirt and a small red bandanna attached.", "ch": "Chapter Eight", "pg": "132"}, {"id": "red-24", "b": "red", "t": 2, "q": "In the book The Red Bandanna, what did the FDNY posthumously name Welles, for only the second time in its history?", "a": "An honorary member of its ranks", "quote": "It was only the second time the FDNY would posthumously name someone an honorary member of its ranks.", "ch": "Chapter Nine", "pg": "135"}, {"id": "red-25", "b": "red", "t": 2, "q": "In the book The Red Bandanna, how old did the president say Welles was?", "a": "Twenty-four years old", "quote": "“Welles was just twenty-four years old, with a broad smile and a bright future,” the president said,", "ch": "Chapter Ten", "pg": "147"}, {"id": "mexikid-1", "b": "mexikid", "t": 2, "q": "In the book Mexikid, Pedro is the seventh of how many kids in his family?", "a": "Nine", "quote": "I come from one big MEXICAN AMERICAN family, and I mean BIG. I’m the seventh of NINE kids!", "ch": "Chapter 1, “Ready. Set. Go?!”", "pg": "1"}, {"id": "mexikid-2", "b": "mexikid", "t": 2, "q": "In the book Mexikid, what instrument does Amá play?", "a": "The harmonica", "quote": "Plays harmonica!", "ch": "Chapter 1, “Ready. Set. Go?!”", "pg": "2"}, {"id": "mexikid-3", "b": "mexikid", "t": 2, "q": "In the book Mexikid, which brother is the best guitar player in the family?", "a": "Hugo", "quote": "HUGO … Best guitar player in the family. Also the only guitar player in the family.", "ch": "Chapter 1, “Ready. Set. Go?!”", "pg": "3"}, {"id": "mexikid-4", "b": "mexikid", "t": 3, "q": "“That’s my fault. I took him to see Star Wars once and he’s never been the same since.” From what book is this quote taken?", "a": "", "quote": "That’s my fault. I took him to see Star Wars once and he’s never been the same since.", "ch": "Chapter 1, “Ready. Set. Go?!”", "pg": "4"}, {"id": "mexikid-5", "b": "mexikid", "t": 2, "q": "In the book Mexikid, where did Pedro’s Abuelito live?", "a": "Jalisco, Mexico", "quote": "My ABUELITO lived thousands of miles away in JALISCO, MEXICO.", "ch": "Chapter 1, “Ready. Set. Go?!”", "pg": "11"}, {"id": "mexikid-6", "b": "mexikid", "t": 2, "q": "In the book Mexikid, why did Pedro’s family move up to California?", "a": "To pick strawberries and start new lives", "quote": "Our family moved up here to pick strawberries and start new lives.", "ch": "Chapter 1, “Ready. Set. Go?!”", "pg": "11"}, {"id": "mexikid-7", "b": "mexikid", "t": 1, "q": "In what book do kids learn their grandfather is coming from Mexico to live with them and ask, “He’s bringing his MULES?”", "a": "", "quote": "He’s bringing his MULES?", "ch": "Chapter 1, “Ready. Set. Go?!”", "pg": "13"}, {"id": "mexikid-8", "b": "mexikid", "t": 2, "q": "In the book Mexikid, what store was everyone excited to go to so they could get new stuff for the trip?", "a": "Kmart", "quote": "I wasn’t the only one excited about going to Kmart. We were all going to need some new stuff for the trip.", "ch": "Chapter 2, “Solo Lo Esencial”", "pg": "23"}, {"id": "mexikid-9", "b": "mexikid", "t": 3, "q": "“Legend has it that all dads have this one superpower. A whistle only THEIR kids can hear.” From what book is this quote taken?", "a": "", "quote": "Legend has it that all dads have this one superpower. A whistle only THEIR kids can hear.", "ch": "Chapter 2, “Solo Lo Esencial”", "pg": "23"}, {"id": "mexikid-10", "b": "mexikid", "t": 2, "q": "In the book Mexikid, in “Chun-Ta-Ta” music, what kind of song has two “tas”?", "a": "A waltz", "quote": "For example: “Chun-Ta-Ta” (Two “tas”) is a WALTZ!", "ch": "Chapter 2, “Solo Lo Esencial”", "pg": "32"}, {"id": "mexikid-11", "b": "mexikid", "t": 2, "q": "In the book Mexikid, what kind of motorhome does the Martín family take on the trip?", "a": "A Winnebago Chieftain", "quote": "HEY! LET’S TAKE A FANCY TOUR OF THE MARTÍN FAMILY’S FANCY, BARGAIN-PRICED… WINNEBAGO Chieftain", "ch": "Chapter 3, “El Motorhome”", "pg": "38"}, {"id": "mexikid-12", "b": "mexikid", "t": 2, "q": "In the book Mexikid, motorhomes are compared to giant apartment-sized what?", "a": "Pinball machines", "quote": "Motorhomes are like giant apartment-sized PINBALL MACHINES!", "ch": "Chapter 4, “The Nonstop Adventure”", "pg": "48"}, {"id": "mexikid-13", "b": "mexikid", "t": 2, "q": "In the book Mexikid, how much did the border guards ask for as a “fee” to let the family pass?", "a": "$200", "quote": "WELL, if it’s really for the poor, I suppose we can let you pass for a FEE. Let’s say, $200?", "ch": "Chapter 6, “¡La Mordida!”", "pg": "72"}, {"id": "mexikid-14", "b": "mexikid", "t": 3, "q": "“My mom never curses. But I could see it in her posture. She was totally posture-cursing at them.” From what book is this quote taken?", "a": "", "quote": "My mom never curses. But I could see it in her posture. She was totally posture-cursing at them.", "ch": "Chapter 6, “¡La Mordida!”", "pg": "72"}, {"id": "mexikid-15", "b": "mexikid", "t": 1, "q": "In what book does a boy’s guide to “Unregulated Toys” include a mini machete with the word “MÉXICO” painted on it?", "a": "", "quote": "A MINI MACHETE … It’s actually sharp and has the word “MÉXICO” painted on it", "ch": "Chapter 7, “The Other Side”", "pg": "89"}, {"id": "mexikid-16", "b": "mexikid", "t": 2, "q": "In the book Mexikid, what was the area with the treacherous two-lane road up a steep canyon called?", "a": "Plan de Barrancas", "quote": "This area was called PLAN DE BARRANCAS. A treacherous two-lane road up a very steep canyon.", "ch": "Chapter 8, “Plan de Barrancas”", "pg": "96"}, {"id": "mexikid-17", "b": "mexikid", "t": 2, "q": "In the book Mexikid, what is the name of Pedro’s parents’ hometown?", "a": "Pegueros", "quote": "After hundreds of long miles and so many sugary sodas, we finally arrived at my parents’ hometown, PEGUEROS.", "ch": "Chapter 9, “A Historical Haircut”", "pg": "112"}, {"id": "mexikid-18", "b": "mexikid", "t": 2, "q": "In the book Mexikid, what is the traditional way to find love in Pegueros?", "a": "The “Serenata” (“Serenade”)", "quote": "The best way was the traditional “Serenata,” or “Serenade.”", "ch": "Chapter 11, “Love in the Time of Flies”", "pg": "154"}, {"id": "mexikid-19", "b": "mexikid", "t": 3, "q": "“Since about… shut-up-o’clock!” From what book is this quote taken?", "a": "", "quote": "Since about… shut-up-o’clock!", "ch": "Chapter 12, “Crossing Alone”", "pg": "162"}, {"id": "mexikid-20", "b": "mexikid", "t": 2, "q": "In the book Mexikid, how many miles did Apá drive the kids in a borrowed van to Tepatitlán?", "a": "Thirteen miles", "quote": "The next afternoon, Apá piled us into a borrowed van and drove us thirteen miles up the road to Tepatitlán, where he said he had business that day.", "ch": "Chapter 13, “Tepatitlán”", "pg": "170"}, {"id": "mexikid-21", "b": "mexikid", "t": 1, "q": "In what book do brothers call Pop Rocks “the best candy/mouth toy ever invented”?", "a": "", "quote": "WE ALL LOVED POP ROCKS. They were the best candy/mouth toy ever invented.", "ch": "Chapter 13, “Tepatitlán”", "pg": "171"}, {"id": "mexikid-22", "b": "mexikid", "t": 1, "q": "In what book does a little underground river shift its course and start to flow under a cemetery?", "a": "", "quote": "There’s a little underground river over there that’s shifted its course and started to flow under the cemetery.", "ch": "Chapter 14, “The Underground Flow”", "pg": "183"}, {"id": "mexikid-23", "b": "mexikid", "t": 2, "q": "In the book Mexikid, what nickname does Pedro’s tía call him at the party?", "a": "“My little Bolita”", "quote": "Oh, Pedrito! I’d recognize MY LITTLE BOLITA anywhere!", "ch": "Chapter 15, “La Prieta Linda”", "pg": "205"}, {"id": "mexikid-24", "b": "mexikid", "t": 2, "q": "In the book Mexikid, what promise did Abuelito make the man who took his animals?", "a": "That if he ever needed them again, he could buy them back at the same price", "quote": "Abuelito made the man PROMISE that if he ever needed them again, he could buy them back at the same price.", "ch": "Chapter 16, “Just Justice”", "pg": "215"}, {"id": "mexikid-25", "b": "mexikid", "t": 2, "q": "In the book Mexikid, how long was the ferry trip across the Sea of Cortez to Cabo San Lucas going to take?", "a": "Eighteen hours", "quote": "The ferry trip was going to take eighteen hours,", "ch": "Chapter 17, “The Baja Road”", "pg": "239"}]};
+const BOOKS = Object.fromEntries(DATA.books.map(b => [b.id, b]));
+const QS = DATA.qs;
+const KIND = { 1: "In what book…", 2: "In the book…", 3: "Quote" };
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+let mode = store.get("botb:mode") || "all";
+if (mode !== "all" && !BOOKS[mode]) mode = "all";
+let filter = store.get("botb:filter") === "missed" ? "missed" : "all";
+let marks = store.get("botb:marks") || {};   // question id -> "right" | "wrong"
+let deck = null;
+let revealed = false;
+let listOpen = false;
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function inMode(i) { return mode === "all" || QS[i].b === mode; }
+function poolFor() { return QS.map((q, i) => i).filter(i => inMode(i) && (filter === "all" || marks[QS[i].id] === "wrong")); }
+function deckKey() { return "botb:deck:" + mode + ":" + filter; }
+function loadDeck(fresh) {
+  const pool = poolFor();
+  const saved = fresh ? null : store.get(deckKey());
+  const same = saved && Array.isArray(saved.order) && saved.order.length === pool.length && saved.order.every(i => pool.includes(i));
+  deck = same ? saved : { order: shuffle(pool), pos: 0 };
+  saveDeck();
+}
+function saveDeck() { store.set(deckKey(), deck); }
+
+function questionHTML(q) {
+  if (q.t === 3) {
+    const body = q.q.replace(/\s*From what book is this quote taken\?$/, "");
+    return `${esc(body)}<span class="ask">From what book is this quote taken?</span>`;
+  }
+  if (q.t === 2) { const t = BOOKS[q.b].title; return esc(q.q).replace(esc(t), `<u>${esc(t)}</u>`); }
+  return esc(q.q);
+}
+function answerHTML(q) {
+  const b = BOOKS[q.b];
+  const main = q.t === 2 ? `${esc(q.a)}, ${esc(b.author)}` : `<u>${esc(b.title)}</u>, ${esc(b.author)}`;
+  const pg = q.pg ? (q.pg.includes("–") ? ", pp. " : ", p. ") + esc(q.pg) : " (page number not available yet)";
+  const proof = q.t === 3 ? "" : `<div class="proof">“${esc(q.quote.replace(/^[“"]|[”"]$/g, ""))}”</div>`;
+  return `<div class="main">${main}</div><div class="where">Find it: <u>${esc(b.title)}</u>, ${esc(q.ch)}${pg}</div>${proof}`;
+}
+
+function renderTally() {
+  const ids = QS.filter((q, i) => inMode(i)).map(q => q.id);
+  const r = ids.filter(id => marks[id] === "right").length, w = ids.filter(id => marks[id] === "wrong").length;
+  $("tally").innerHTML = `<b>✓ ${r}</b> · <b>✗ ${w}</b> · ${ids.length - r - w} not tried`;
+  $("fAll").setAttribute("aria-pressed", filter === "all");
+  $("fMissed").setAttribute("aria-pressed", filter === "missed");
+}
+
+function fitQuestion() {
+  const box = $("scroll"), q = $("q");
+  const max = 30, min = 18;
+  let size = max;
+  q.style.fontSize = size + "px";
+  while (size > min && box.scrollHeight > box.clientHeight + 1) { size -= 2; q.style.fontSize = size + "px"; }
+}
+window.addEventListener("resize", () => { if (!listOpen) fitQuestion(); });
+
+function render(animate) {
+  renderTally();
+  const n = deck.order.length;
+  const done = deck.pos >= n;
+  $("back").disabled = deck.pos === 0;
+  $("next").disabled = done;
+  $("reveal").disabled = done;
+  const card = $("card");
+  $("status").textContent = ""; $("status").className = "";
+  if (n === 0) {
+    card.style.setProperty("--c", "var(--neutral)");
+    $("kind").textContent = "Needs work"; $("bookTag").textContent = "";
+    $("q").innerHTML = `Nothing marked “Missed” here yet.<span class="ask">Switch to “All” to study, then mark the ones you miss.</span>`;
+    $("answerWrap").hidden = true; $("count").textContent = ""; fitQuestion(); return;
+  }
+  if (done) {
+    card.style.setProperty("--c", "var(--neutral)");
+    $("kind").textContent = "All done"; $("bookTag").textContent = "";
+    $("q").innerHTML = `You finished all ${n} questions!<span class="ask">Tap “Start over” to shuffle them again, or try “Needs work.”</span>`;
+    $("answerWrap").hidden = true; $("count").textContent = `${n} of ${n}`; fitQuestion(); return;
+  }
+  const q = QS[deck.order[deck.pos]];
+  card.style.setProperty("--c", mode === "all" ? "var(--neutral)" : BOOKS[q.b].color);
+  $("kind").textContent = KIND[q.t];
+  $("bookTag").textContent = mode === "all" ? "" : BOOKS[q.b].title;
+  $("q").innerHTML = questionHTML(q);
+  $("answer").innerHTML = answerHTML(q);
+  $("answerWrap").hidden = !revealed;
+  const m = marks[q.id];
+  $("markRight").setAttribute("aria-pressed", m === "right");
+  $("markWrong").setAttribute("aria-pressed", m === "wrong");
+  if (m) { $("status").textContent = m === "right" ? "✓ Got it" : "✗ Missed"; $("status").className = "status " + m; }
+  $("reveal").textContent = revealed ? "Hide answer" : "Reveal answer";
+  $("count").textContent = `${deck.pos + 1} of ${n}`;
+  $("scroll").scrollTop = 0;
+  fitQuestion();
+  if (animate) { card.classList.remove("flip"); void card.offsetWidth; card.classList.add("flip"); }
+}
+
+function go(step) {
+  const np = deck.pos + step;
+  if (np < 0 || np > deck.order.length) return;
+  deck.pos = np; revealed = false; saveDeck(); render(true);
+}
+
+function setMark(val) {
+  if (deck.pos >= deck.order.length) return;
+  const q = QS[deck.order[deck.pos]];
+  if (marks[q.id] === val) delete marks[q.id]; else marks[q.id] = val;
+  store.set("botb:marks", marks);
+  render(false); renderList();
+}
+$("markRight").addEventListener("click", () => setMark("right"));
+$("markWrong").addEventListener("click", () => setMark("wrong"));
+
+function setFilter(f) {
+  filter = f; store.set("botb:filter", f); revealed = false; loadDeck(); render(true);
+}
+$("fAll").addEventListener("click", () => setFilter("all"));
+$("fMissed").addEventListener("click", () => setFilter("missed"));
+
+function renderChips() {
+  const opts = [{ id: "all", name: "All books · Random", color: "var(--neutral)" }].concat(DATA.books.map(b => ({ id: b.id, name: b.title, color: b.color })));
+  $("chips").innerHTML = opts.map(o => `<button class="chip" type="button" data-id="${o.id}" aria-pressed="${o.id === mode}" style="--c:${o.color}"><span class="dot"></span>${esc(o.name)}</button>`).join("");
+}
+$("chips").addEventListener("click", e => {
+  const btn = e.target.closest(".chip"); if (!btn) return;
+  mode = btn.dataset.id; store.set("botb:mode", mode);
+  revealed = false; loadDeck(); renderChips(); renderList(); render(true);
+});
+
+function renderList() {
+  const books = mode === "all" ? DATA.books : [BOOKS[mode]];
+  $("listView").innerHTML = books.map(b => {
+    const items = QS.filter(q => q.b === b.id).map(q => {
+      const m = marks[q.id];
+      const tag = m ? `<span class="li-mark ${m}">${m === "right" ? "✓" : "✗"}</span>` : "";
+      return `<li>${tag}${questionHTML(q).replace('<span class="ask">', ' <span>')}<details><summary>Show answer</summary><div>${answerHTML(q)}</div></details></li>`;
+    }).join("");
+    return `<section style="--c:${b.color}"><h2>${esc(b.title)} · ${esc(b.author)}</h2><ol>${items}</ol></section>`;
+  }).join("") + `<button class="link-btn clear" id="clearMarks" type="button">Clear all my ✓ and ✗ marks</button><p class="note">Every answer comes straight from the book. Questions follow the three official formats: “In what book…”, “In the book…”, and quotes. Titles and authors must be spelled correctly for full points.</p>`;
+}
+$("listView").addEventListener("click", e => {
+  if (e.target.id !== "clearMarks") return;
+  if (!twoTap(e.target, "Tap again to clear all marks", "Clear all my ✓ and ✗ marks")) return;
+  marks = {}; store.set("botb:marks", marks); renderList(); loadDeck(true); render(false);
+});
+
+$("viewToggle").addEventListener("click", () => {
+  listOpen = !listOpen;
+  $("cardView").hidden = listOpen; $("controls").hidden = listOpen; $("listView").hidden = !listOpen;
+  $("viewToggle").textContent = listOpen ? "Study cards" : "All questions";
+  if (!listOpen) fitQuestion();
+});
+$("reveal").addEventListener("click", () => { revealed = !revealed; render(false); });
+$("next").addEventListener("click", () => go(1));
+$("back").addEventListener("click", () => go(-1));
+
+const armedAt = new WeakMap();
+function twoTap(btn, armedText, normalText) {
+  const now = Date.now();
+  if (now - (armedAt.get(btn) || 0) < 3000) { armedAt.delete(btn); btn.textContent = normalText; return true; }
+  armedAt.set(btn, now); btn.textContent = armedText;
+  setTimeout(() => { if (armedAt.get(btn) === now) { armedAt.delete(btn); btn.textContent = normalText; } }, 3000);
+  return false;
+}
+$("restart").addEventListener("click", e => {
+  if (!twoTap(e.currentTarget, "Tap again to shuffle", "Start over")) return;
+  revealed = false; loadDeck(true); render(true);
+});
+
+document.addEventListener("keydown", e => {
+  if (listOpen) return;
+  if (e.key === "ArrowRight") go(1);
+  else if (e.key === "ArrowLeft") go(-1);
+  else if (e.key === " " || e.key === "Enter") { if (e.target.tagName !== "BUTTON") { e.preventDefault(); $("reveal").click(); } }
+});
+let sx = null;
+$("card").addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+$("card").addEventListener("touchend", e => {
+  if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
+  if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1);
+});
+
+loadDeck(); renderChips(); renderList(); render(false);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitQuestion);
+</script>
+</body>
+</html>
