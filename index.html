@@ -53,11 +53,11 @@ h1 small { display: block; font: 600 0.72rem var(--sans); letter-spacing: .08em;
 .scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; margin: 10px 0; }
 .q { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; line-height: 1.38; margin: auto 0; padding: 6px 0; text-wrap: pretty; }
 .q .ask { display: block; margin-top: .55em; font-size: .78em; color: var(--muted); }
-.answer { margin-top: 16px; font-size: 1rem; background: var(--ans); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; line-height: 1.45; }
-.answer .main { font: 700 1.2rem var(--sans); line-height: 1.3; }
+.answer { margin-top: 14px; font-size: calc(var(--s, 1) * 1rem); background: var(--ans); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; line-height: 1.45; }
+.answer .main { font-weight: 700; font-size: 1.2em; line-height: 1.3; }
 .answer .pts { font-weight: 600; color: var(--muted); font-size: .9em; }
-.answer .where { margin-top: 8px; font-size: .9rem; color: var(--muted); }
-.answer .proof { margin-top: 8px; font-size: .95rem; line-height: 1.45; }
+.answer .where { margin-top: 8px; font-size: .9em; color: var(--muted); }
+.answer .proof { margin-top: 8px; font-size: .95em; line-height: 1.45; }
 u { text-underline-offset: 3px; }
 .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
 .card.flip { animation: deal .26s ease-out; }
@@ -80,7 +80,7 @@ button:focus-visible { outline: 3px solid #3e7bd1; outline-offset: 2px; }
 .seg button { background: none; border: 0; color: var(--muted); font: 600 .8rem var(--sans); padding: 6px 12px; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--primary); color: var(--primary-ink); }
 .tally b { color: var(--ink); }
-.marks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.marks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 10px; flex-shrink: 0; }
 .mark { font: 700 1rem var(--sans); border-radius: 14px; padding: 12px 10px; cursor: pointer; border: 2px solid var(--line); background: var(--card); color: var(--ink); }
 .mark.right[aria-pressed="true"] { background: #2f8f5b; border-color: #2f8f5b; color: #fff; }
 .mark.wrong[aria-pressed="true"] { background: #c4473a; border-color: #c4473a; color: #fff; }
@@ -89,6 +89,15 @@ button:focus-visible { outline: 3px solid #3e7bd1; outline-offset: 2px; }
 .li-mark { font-weight: 700; margin-right: 4px; }
 .li-mark.right { color: #2f8f5b; } .li-mark.wrong { color: #c4473a; }
 .clear { margin-top: 4px; align-self: flex-start; }
+@media (max-height: 720px) {
+  .app { gap: 8px; padding-top: max(8px, env(safe-area-inset-top)); }
+  h1 { font-size: 1.1rem; } h1 small { font-size: .62rem; }
+  .link-btn { padding: 6px 9px; font-size: .76rem; }
+  .chip { padding: 4px 8px; font-size: .74rem; }
+  .card { padding: 16px 16px 12px; }
+  .btn { padding: 12px 14px; }
+  .mark { padding: 9px 8px; font-size: .92rem; }
+}
 @media (prefers-reduced-motion: reduce) { .card.flip { animation: none; } }
 </style>
 </head>
@@ -117,11 +126,11 @@ button:focus-visible { outline: 3px solid #3e7bd1; outline-offset: 2px; }
         <div class="q" id="q"></div>
         <div id="answerWrap" hidden>
           <div class="answer" id="answer"></div>
-          <div class="marks">
-            <button class="mark right" id="markRight" type="button" aria-pressed="false">✓ Got it</button>
-            <button class="mark wrong" id="markWrong" type="button" aria-pressed="false">✗ Missed it</button>
-          </div>
         </div>
+      </div>
+      <div class="marks" id="marks" hidden>
+        <button class="mark right" id="markRight" type="button" aria-pressed="false">✓ Got it</button>
+        <button class="mark wrong" id="markWrong" type="button" aria-pressed="false">✗ Missed it</button>
       </div>
       <div class="meta"><span id="count"></span><span id="status"></span></div>
     </div>
@@ -194,11 +203,12 @@ function renderTally() {
 }
 
 function fitQuestion() {
-  const box = $("scroll"), q = $("q");
-  const max = 30, min = 18;
-  let size = max;
-  q.style.fontSize = size + "px";
-  while (size > min && box.scrollHeight > box.clientHeight + 1) { size -= 2; q.style.fontSize = size + "px"; }
+  // Scale question and answer together until everything fits on the card.
+  const box = $("scroll"), q = $("q"), ans = $("answer");
+  let s = 1;
+  const apply = () => { q.style.fontSize = (30 * s) + "px"; ans.style.setProperty("--s", Math.max(s, 0.62)); };
+  apply();
+  while (s > 0.42 && box.scrollHeight > box.clientHeight + 1) { s -= 0.04; apply(); }
 }
 window.addEventListener("resize", () => { if (!listOpen) fitQuestion(); });
 
@@ -215,13 +225,13 @@ function render(animate) {
     card.style.setProperty("--c", "var(--neutral)");
     $("kind").textContent = "Needs work"; $("bookTag").textContent = "";
     $("q").innerHTML = `Nothing marked “Missed” here yet.<span class="ask">Switch to “All” to study, then mark the ones you miss.</span>`;
-    $("answerWrap").hidden = true; $("count").textContent = ""; fitQuestion(); return;
+    $("answerWrap").hidden = true; $("marks").hidden = true; $("count").textContent = ""; fitQuestion(); return;
   }
   if (done) {
     card.style.setProperty("--c", "var(--neutral)");
     $("kind").textContent = "All done"; $("bookTag").textContent = "";
     $("q").innerHTML = `You finished all ${n} questions!<span class="ask">Tap “Start over” to shuffle them again, or try “Needs work.”</span>`;
-    $("answerWrap").hidden = true; $("count").textContent = `${n} of ${n}`; fitQuestion(); return;
+    $("answerWrap").hidden = true; $("marks").hidden = true; $("count").textContent = `${n} of ${n}`; fitQuestion(); return;
   }
   const q = QS[deck.order[deck.pos]];
   card.style.setProperty("--c", mode === "all" ? "var(--neutral)" : BOOKS[q.b].color);
@@ -230,6 +240,7 @@ function render(animate) {
   $("q").innerHTML = questionHTML(q);
   $("answer").innerHTML = answerHTML(q);
   $("answerWrap").hidden = !revealed;
+  $("marks").hidden = !revealed;
   const m = marks[q.id];
   $("markRight").setAttribute("aria-pressed", m === "right");
   $("markWrong").setAttribute("aria-pressed", m === "wrong");
