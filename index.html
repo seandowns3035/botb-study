@@ -49,7 +49,14 @@ h1 small { display: block; font: 600 0.72rem var(--sans); letter-spacing: .08em;
 .stage { flex: 1; min-height: 0; display: flex; }
 .card { flex: 1; min-width: 0; background: var(--card); border-radius: 22px; border: 1px solid var(--line); box-shadow: 0 10px 30px -18px rgba(20,26,42,.45); display: flex; flex-direction: column; padding: 22px 20px 16px; position: relative; overflow: hidden; }
 .card::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; background: var(--c); }
-.kind { font: 700 0.74rem var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--c); display: flex; justify-content: space-between; gap: 8px; }
+.kind { font: 700 0.74rem var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--c); display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 30px; }
+.timer { display: inline-flex; gap: 6px; }
+.tbtn, .treset { font: 700 .95rem var(--sans); letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; border: 1.5px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.treset { padding: 5px 10px; }
+.tbtn.running { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+.tbtn.low { background: #c4473a; border-color: #c4473a; color: #fff; }
+.tbtn.up { background: #c4473a; border-color: #c4473a; color: #fff; animation: pulse 1s ease-in-out 3; }
+@keyframes pulse { 50% { transform: scale(1.08); } }
 .scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; margin: 10px 0; }
 .q { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; line-height: 1.38; margin: auto 0; padding: 6px 0; text-wrap: pretty; }
 .q .ask { display: block; margin-top: .55em; font-size: .78em; color: var(--muted); }
@@ -121,7 +128,7 @@ button:focus-visible { outline: 3px solid #3e7bd1; outline-offset: 2px; }
 
   <div class="stage" id="cardView">
     <div class="card" id="card" aria-live="polite">
-      <div class="kind"><span id="kind"></span><span id="bookTag"></span></div>
+      <div class="kind"><span id="kind"></span><span class="timer"><button class="tbtn" id="timer" type="button" aria-label="Start 30-second timer">⏱ 0:30</button><button class="treset" id="treset" type="button" aria-label="Reset timer" hidden>↺</button></span></div>
       <div class="scroll" id="scroll">
         <div class="q" id="q"></div>
         <div id="answerWrap" hidden>
@@ -223,20 +230,19 @@ function render(animate) {
   $("status").textContent = ""; $("status").className = "";
   if (n === 0) {
     card.style.setProperty("--c", "var(--neutral)");
-    $("kind").textContent = "Needs work"; $("bookTag").textContent = "";
+    $("kind").textContent = "Needs work";
     $("q").innerHTML = `Nothing marked “Missed” here yet.<span class="ask">Switch to “All” to study, then mark the ones you miss.</span>`;
     $("answerWrap").hidden = true; $("marks").hidden = true; $("count").textContent = ""; fitQuestion(); return;
   }
   if (done) {
     card.style.setProperty("--c", "var(--neutral)");
-    $("kind").textContent = "All done"; $("bookTag").textContent = "";
+    $("kind").textContent = "All done";
     $("q").innerHTML = `You finished all ${n} questions!<span class="ask">Tap “Start over” to shuffle them again, or try “Needs work.”</span>`;
     $("answerWrap").hidden = true; $("marks").hidden = true; $("count").textContent = `${n} of ${n}`; fitQuestion(); return;
   }
   const q = QS[deck.order[deck.pos]];
   card.style.setProperty("--c", mode === "all" ? "var(--neutral)" : BOOKS[q.b].color);
   $("kind").textContent = KIND[q.t];
-  $("bookTag").textContent = mode === "all" ? "" : BOOKS[q.b].title;
   $("q").innerHTML = questionHTML(q);
   $("answer").innerHTML = answerHTML(q);
   $("answerWrap").hidden = !revealed;
@@ -252,10 +258,32 @@ function render(animate) {
   if (animate) { card.classList.remove("flip"); void card.offsetWidth; card.classList.add("flip"); }
 }
 
+// 30-second answer timer: tap to start/pause, resets on a new card.
+const LIMIT = 30;
+let tLeft = LIMIT, tRunning = false, tInt = null, tEnd = 0;
+function fmt(s) { return `0:${String(Math.max(0, Math.ceil(s))).padStart(2, "0")}`; }
+function drawTimer() {
+  const b = $("timer");
+  b.className = "tbtn" + (tLeft <= 0 ? " up" : tRunning ? (tLeft <= 5 ? " low running" : " running") : "");
+  b.textContent = tLeft <= 0 ? "Time’s up!" : (tRunning ? "⏸ " : "⏱ ") + fmt(tLeft);
+  b.setAttribute("aria-label", tRunning ? "Pause timer" : "Start 30-second timer");
+  $("treset").hidden = tRunning || tLeft === LIMIT;
+}
+function tick() {
+  tLeft = (tEnd - Date.now()) / 1000;
+  if (tLeft <= 0) { tLeft = 0; stopTimer(); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} }
+  drawTimer();
+}
+function startTimer() { if (tLeft <= 0) tLeft = LIMIT; tRunning = true; tEnd = Date.now() + tLeft * 1000; clearInterval(tInt); tInt = setInterval(tick, 200); drawTimer(); }
+function stopTimer() { tRunning = false; clearInterval(tInt); drawTimer(); }
+function resetTimer() { stopTimer(); tLeft = LIMIT; drawTimer(); }
+$("timer").addEventListener("click", () => { tRunning ? stopTimer() : startTimer(); });
+$("treset").addEventListener("click", resetTimer);
+
 function go(step) {
   const np = deck.pos + step;
   if (np < 0 || np > deck.order.length) return;
-  deck.pos = np; revealed = false; saveDeck(); render(true);
+  deck.pos = np; revealed = false; resetTimer(); saveDeck(); render(true);
 }
 
 function setMark(val) {
@@ -269,7 +297,7 @@ $("markRight").addEventListener("click", () => setMark("right"));
 $("markWrong").addEventListener("click", () => setMark("wrong"));
 
 function setFilter(f) {
-  filter = f; store.set("botb:filter", f); revealed = false; loadDeck(); render(true);
+  filter = f; store.set("botb:filter", f); revealed = false; resetTimer(); loadDeck(); render(true);
 }
 $("fAll").addEventListener("click", () => setFilter("all"));
 $("fMissed").addEventListener("click", () => setFilter("missed"));
@@ -281,7 +309,7 @@ function renderChips() {
 $("chips").addEventListener("click", e => {
   const btn = e.target.closest(".chip"); if (!btn) return;
   mode = btn.dataset.id; store.set("botb:mode", mode);
-  revealed = false; loadDeck(); renderChips(); renderList(); render(true);
+  revealed = false; resetTimer(); loadDeck(); renderChips(); renderList(); render(true);
 });
 
 function renderList() {
@@ -307,7 +335,7 @@ $("viewToggle").addEventListener("click", () => {
   $("viewToggle").textContent = listOpen ? "Study cards" : "All questions";
   if (!listOpen) fitQuestion();
 });
-$("reveal").addEventListener("click", () => { revealed = !revealed; render(false); });
+$("reveal").addEventListener("click", () => { revealed = !revealed; if (revealed && tRunning) stopTimer(); render(false); });
 $("next").addEventListener("click", () => go(1));
 $("back").addEventListener("click", () => go(-1));
 
@@ -321,7 +349,7 @@ function twoTap(btn, armedText, normalText) {
 }
 $("restart").addEventListener("click", e => {
   if (!twoTap(e.currentTarget, "Tap again to shuffle", "Start over")) return;
-  revealed = false; loadDeck(true); render(true);
+  revealed = false; resetTimer(); loadDeck(true); render(true);
 });
 
 document.addEventListener("keydown", e => {
@@ -337,7 +365,7 @@ $("card").addEventListener("touchend", e => {
   if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1);
 });
 
-loadDeck(); renderChips(); renderList(); render(false);
+loadDeck(); renderChips(); renderList(); render(false); drawTimer();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitQuestion);
 </script>
 </body>
