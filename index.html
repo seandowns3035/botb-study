@@ -349,8 +349,8 @@ function twoTap(btn, armedText, normalText) {
 }
 $("restart").addEventListener("click", e => {
   if (!twoTap(e.currentTarget, "Tap again to reset", "Reset")) return;
-  // Clear ✓/✗ marks for the questions in view (all books, or just the selected book), then reshuffle.
-  QS.forEach((q, i) => { if (inMode(i)) delete marks[q.id]; });
+  // Clear every ✓/✗ mark for all books, then reshuffle.
+  marks = {};
   store.set("botb:marks", marks);
   filter = "all"; store.set("botb:filter", "all");
   revealed = false; resetTimer(); loadDeck(true); renderList(); render(true);
