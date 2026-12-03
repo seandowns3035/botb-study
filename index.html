@@ -113,7 +113,7 @@ button:focus-visible { outline: 3px solid #3e7bd1; outline-offset: 2px; }
   <header>
     <h1><small>Battle of the Books 2026</small>Study Cards</h1>
     <div class="hbtns">
-      <button class="link-btn" id="restart" type="button">Start over</button>
+      <button class="link-btn" id="restart" type="button">Reset</button>
       <button class="link-btn" id="viewToggle" type="button">All questions</button>
     </div>
   </header>
@@ -237,7 +237,7 @@ function render(animate) {
   if (done) {
     card.style.setProperty("--c", "var(--neutral)");
     $("kind").textContent = "All done";
-    $("q").innerHTML = `You finished all ${n} questions!<span class="ask">Tap “Start over” to shuffle them again, or try “Needs work.”</span>`;
+    $("q").innerHTML = `You finished all ${n} questions!<span class="ask">Tap “Reset” to clear your marks and shuffle, or try “Needs work.”</span>`;
     $("answerWrap").hidden = true; $("marks").hidden = true; $("count").textContent = `${n} of ${n}`; fitQuestion(); return;
   }
   const q = QS[deck.order[deck.pos]];
@@ -348,8 +348,12 @@ function twoTap(btn, armedText, normalText) {
   return false;
 }
 $("restart").addEventListener("click", e => {
-  if (!twoTap(e.currentTarget, "Tap again to shuffle", "Start over")) return;
-  revealed = false; resetTimer(); loadDeck(true); render(true);
+  if (!twoTap(e.currentTarget, "Tap again to reset", "Reset")) return;
+  // Clear ✓/✗ marks for the questions in view (all books, or just the selected book), then reshuffle.
+  QS.forEach((q, i) => { if (inMode(i)) delete marks[q.id]; });
+  store.set("botb:marks", marks);
+  filter = "all"; store.set("botb:filter", "all");
+  revealed = false; resetTimer(); loadDeck(true); renderList(); render(true);
 });
 
 document.addEventListener("keydown", e => {
